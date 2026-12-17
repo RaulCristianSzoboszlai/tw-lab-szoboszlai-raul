@@ -142,6 +142,74 @@ footer a:hover {
     text-decoration: underline;
 }
 
+/* Reviews section (Lab 10) */
+.reviews {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 40px;
+}
+
+.reviews h2 {
+    color: #3471B8;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.reviews ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.reviews li {
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #3471B8;
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+
+.reviews li p {
+    margin-bottom: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #555555;
+    white-space: pre-line;
+}
+
+.reviews li p strong {
+    color: #333333;
+}
+
+.reviews li a {
+    display: inline-block;
+    margin-right: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.reviews li a.update-link {
+    color: #DD6B20;
+}
+
+.reviews li a.delete-link {
+    color: #c53030;
+}
+
+.reviews li a:hover {
+    text-decoration: underline;
+}
+
+.reviews li.no-reviews {
+    border-left-color: #cbd5e0;
+    color: #777777;
+    font-style: italic;
+}
+
 @media (max-width: 900px) {
     main {
         width: 100%;

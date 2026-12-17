@@ -1,0 +1,75 @@
+/* Confirmation card for deleting a review */
+.delete-card {
+    background-color: #ffffff;
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    border-top: 5px solid #c53030;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.delete-card h1 {
+    color: #c53030;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.delete-card > p {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+/* Preview of the review that will be deleted */
+.delete-card blockquote {
+    background-color: #f7fafc;
+    border-left: 4px solid #cbd5e0;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    text-align: left;
+    color: #555555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.delete-card blockquote p {
+    white-space: pre-line; /* keep the line breaks from the comment */
+}
+
+.delete-card .actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.delete-card button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    background-color: #c53030;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.delete-card button:hover {
+    background-color: #9b2c2c;
+}
+
+.delete-card .cancel-link {
+    padding: 10px 24px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e0;
+    color: #333333;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.delete-card .cancel-link:hover {
+    background-color: #edf2f7;
+}
