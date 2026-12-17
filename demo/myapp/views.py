@@ -20,3 +20,6 @@ def universities(request):
 
 def chatbot(request):
     return render(request, "./html/chatbot.html")
+
+def meals(request):
+    return render(request, "./html/meals.html")
