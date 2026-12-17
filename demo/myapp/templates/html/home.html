@@ -45,6 +45,19 @@
             </div>
         </section>
 
+        <section class="posts">
+            <h2 class="posts-heading">Postări</h2>
+            {% for post in posts %}
+            <article>
+                <h2 class="post-title">{{ post.title }}</h2>
+                <p id="post-date">Posted on {{ post.post_date }}</p>
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-small">
+                <p>{{ post.paragraph }}</p>
+                <a href="{% url 'post_detail' post.id %}" class="btn"> Detalii </a>
+            </article>
+            {% endfor %}
+        </section>
+
         <section class="reviews">
             <h2>Reviews</h2>
             <ul>

@@ -1,7 +1,13 @@
-from django.test import TestCase
+import datetime
+import shutil
+import tempfile
+
+from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import Review
+from .models import Review, Post
 
 # Create your tests here.
 
@@ -109,3 +115,90 @@ class ReviewCRUDTests(TestCase):
     def test_delete_missing_review_returns_404(self):
         response = self.client.post(reverse('delete_review', args=[9999]))
         self.assertEqual(response.status_code, 404)
+
+
+TEST_MEDIA_ROOT = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=TEST_MEDIA_ROOT)
+class PostTests(TestCase):
+    """Lab 11: posts stored in the database, listed on home, each with its own page."""
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TEST_MEDIA_ROOT, ignore_errors=True)
+
+    @staticmethod
+    def make_image(name='test.gif'):
+        # Smallest valid GIF (1x1 pixel), accepted by ImageField / Pillow
+        gif = (b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04'
+               b'\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
+        return SimpleUploadedFile(name, gif, content_type='image/gif')
+
+    def setUp(self):
+        self.post = Post.objects.create(
+            title='Primul post', post_date=datetime.date(2026, 12, 17),
+            image=self.make_image(), paragraph='Rezumat scurt',
+            more_details_for_the_dedicated_page='Detalii doar pe pagina dedicata',
+        )
+
+    def test_home_lists_posts_with_detail_link(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.post, response.context['posts'])
+        self.assertContains(response, 'Primul post')
+        self.assertContains(response, 'Rezumat scurt')
+        self.assertContains(response, self.post.image.url)
+        self.assertContains(response, reverse('post_detail', args=[self.post.id]))
+        self.assertNotContains(response, 'Detalii doar pe pagina dedicata')
+
+    def test_post_detail_page(self):
+        response = self.client.get(reverse('post_detail', args=[self.post.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, './html/post_detail.html')
+        self.assertContains(response, '<title>Primul post</title>', html=True)
+        self.assertContains(response, 'Rezumat scurt')
+        self.assertContains(response, 'Detalii doar pe pagina dedicata')
+        self.assertContains(response, self.post.image.url)
+
+    def test_post_detail_missing_returns_404(self):
+        response = self.client.get(reverse('post_detail', args=[9999]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_more_details_default(self):
+        post = Post.objects.create(title='Fara detalii', post_date=datetime.date.today(),
+                                   image=self.make_image(), paragraph='p')
+        self.assertEqual(post.more_details_for_the_dedicated_page, ' ')
+
+    def test_admin_crud_for_posts(self):
+        User.objects.create_superuser('admin', 'admin@example.com', 'parola-test-123')
+        self.client.login(username='admin', password='parola-test-123')
+
+        # Create
+        response = self.client.post(reverse('admin:myapp_post_add'), {
+            'title': 'Post din admin', 'post_date': '2026-12-17',
+            'image': self.make_image('admin.gif'), 'paragraph': 'Adaugat din admin',
+            'more_details_for_the_dedicated_page': 'Mai multe',
+        })
+        self.assertRedirects(response, reverse('admin:myapp_post_changelist'))
+        created = Post.objects.get(title='Post din admin')
+        self.assertContains(self.client.get(reverse('home')), 'Post din admin')
+
+        # Read
+        response = self.client.get(reverse('admin:myapp_post_changelist'))
+        self.assertContains(response, 'Post din admin')
+
+        # Update
+        response = self.client.post(reverse('admin:myapp_post_change', args=[created.id]), {
+            'title': 'Post modificat', 'post_date': '2026-12-18',
+            'paragraph': 'Adaugat din admin', 'more_details_for_the_dedicated_page': 'Mai multe',
+        })
+        self.assertRedirects(response, reverse('admin:myapp_post_changelist'))
+        created.refresh_from_db()
+        self.assertEqual(created.title, 'Post modificat')
+
+        # Delete
+        response = self.client.post(reverse('admin:myapp_post_delete', args=[created.id]), {'post': 'yes'})
+        self.assertRedirects(response, reverse('admin:myapp_post_changelist'))
+        self.assertFalse(Post.objects.filter(pk=created.id).exists())
